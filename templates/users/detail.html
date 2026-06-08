@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Kullanıcı Detayı - KYS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-person-circle me-2 text-primary"></i>Kullanıcı Detayı</h1>
+    <a href="{% url 'users:list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Listeye Dön
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-1 text-primary"></i> Kayıt Bilgileri</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted small">ID</dt>
+                    <dd class="col-sm-8 text-muted small">#{{ record.id }}</dd>
+
+                    <dt class="col-sm-4 text-muted small">Kullanıcı ID</dt>
+                    <dd class="col-sm-8 fw-semibold fs-6">{{ record.user_id }}</dd>
+
+                    <dt class="col-sm-4 text-muted small">Kampanya</dt>
+                    <dd class="col-sm-8">
+                        <a href="{% url 'campaigns:detail' record.campaign.pk %}" class="text-decoration-none">
+                            <span class="badge badge-campaign fs-6">#{{ record.campaign.campaign_id }}</span>
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted small">İşlem ID</dt>
+                    <dd class="col-sm-8 font-monospace small">{{ record.transaction_id }}</dd>
+
+                    <dt class="col-sm-4 text-muted small">Oluşturulma</dt>
+                    <dd class="col-sm-8 small">{{ record.created_at|date:"d.m.Y H:i:s" }}</dd>
+
+                    <dt class="col-sm-4 text-muted small">Güncelleme</dt>
+                    <dd class="col-sm-8 small text-muted">{{ record.updated_at|date:"d.m.Y H:i:s" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

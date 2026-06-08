@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Kullanıcı Kayıtları - KYS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-people me-2 text-primary"></i>Kullanıcı Kayıtları</h1>
+    {% if perms.users.add_userrecord %}
+    <a href="{% url 'users:create' %}" class="btn btn-success btn-sm">
+        <i class="bi bi-person-plus me-1"></i> Kayıt Ekle
+    </a>
+    {% endif %}
+</div>
+
+<!-- Filters -->
+<div class="filter-card">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Kullanıcı ID</label>
+            {{ search_form.user_id }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Kampanya</label>
+            {{ search_form.campaign }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">İşlem ID</label>
+            {{ search_form.transaction_id }}
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">
+                <i class="bi bi-funnel"></i>
+            </button>
+        </div>
+        <div class="col-md-1">
+            <a href="{% url 'users:list' %}" class="btn btn-outline-secondary btn-sm w-100">
+                <i class="bi bi-x"></i>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Başlangıç</label>
+            {{ search_form.date_from }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Bitiş</label>
+            {{ search_form.date_to }}
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="text-muted small">Toplam: <strong>{{ total_count }}</strong> kayıt</span>
+</div>
+
+<div class="card table-card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">
+                        <a href="?sort={% if sort == 'id' %}-id{% else %}id{% endif %}" class="sort-link">ID</a>
+                    </th>
+                    <th>
+                        <a href="?sort={% if sort == 'user_id' %}-user_id{% else %}user_id{% endif %}" class="sort-link">Kullanıcı ID <i class="bi bi-arrow-down-up"></i></a>
+                    </th>
+                    <th>Kampanya</th>
+                    <th>İşlem ID</th>
+                    <th class="pe-3">
+                        <a href="?sort={% if sort == 'created_at' %}-created_at{% else %}created_at{% endif %}" class="sort-link">Tarih <i class="bi bi-arrow-down-up"></i></a>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td class="ps-3 text-muted small">#{{ record.id }}</td>
+                    <td>
+                        <a href="{% url 'users:detail' record.pk %}" class="text-decoration-none fw-semibold">
+                            {{ record.user_id }}
+                        </a>
+                    </td>
+                    <td>
+                        <a href="{% url 'campaigns:detail' record.campaign.pk %}" class="text-decoration-none">
+                            <span class="badge badge-campaign">#{{ record.campaign.campaign_id }}</span>
+                        </a>
+                    </td>
+                    <td class="text-muted small font-monospace">{{ record.transaction_id }}</td>
+                    <td class="pe-3 text-muted small">{{ record.created_at|date:"d.m.Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-4 d-block mb-2"></i> Kayıt bulunamadı
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="card-footer bg-white py-2">
+        <nav>
+            <ul class="pagination pagination-sm mb-0 justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&sort={{ sort }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&sort={{ sort }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

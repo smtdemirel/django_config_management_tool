@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Kampanya #{{ campaign.campaign_id }} - KYS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-megaphone me-2 text-warning"></i>Kampanya Detayı</h1>
+    <a href="{% url 'campaigns:list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Listeye Dön
+    </a>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-1 text-primary"></i> Kampanya Bilgileri</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5 text-muted small">Kampanya ID</dt>
+                    <dd class="col-sm-7 fw-semibold fs-5">{{ campaign.campaign_id }}</dd>
+
+                    <dt class="col-sm-5 text-muted small">Bitiş Zamanı</dt>
+                    <dd class="col-sm-7">{{ campaign.campaign_end_time|date:"d.m.Y H:i" }}</dd>
+
+                    <dt class="col-sm-5 text-muted small">Oluşturan</dt>
+                    <dd class="col-sm-7">{{ campaign.created_by.username }}</dd>
+
+                    <dt class="col-sm-5 text-muted small">Oluşturulma</dt>
+                    <dd class="col-sm-7 text-muted small">{{ campaign.created_at|date:"d.m.Y H:i" }}</dd>
+
+                    <dt class="col-sm-5 text-muted small">Son Güncelleme</dt>
+                    <dd class="col-sm-7 text-muted small">{{ campaign.updated_at|date:"d.m.Y H:i" }}</dd>
+
+                    <dt class="col-sm-5 text-muted small">Durum</dt>
+                    <dd class="col-sm-7">
+                        {% if campaign.is_archived %}
+                        <span class="badge bg-secondary">Arşivlendi</span>
+                        {% else %}
+                        <span class="badge bg-success">Aktif</span>
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+            {% if perms.campaigns.change_campaign and not campaign.is_archived %}
+            <div class="card-footer bg-white">
+                <form method="post" action="{% url 'campaigns:archive' campaign.pk %}"
+                      onsubmit="return confirm('Bu kampanyayı arşivlemek istediğinize emin misiniz?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-warning btn-sm">
+                        <i class="bi bi-archive me-1"></i> Arşivle
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-people me-1 text-success"></i> Bağlı Kullanıcı Kayıtları</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">Kullanıcı ID</th>
+                            <th>İşlem ID</th>
+                            <th class="pe-3">Tarih</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in campaign.user_records.all|slice:":15" %}
+                        <tr>
+                            <td class="ps-3">
+                                <a href="{% url 'users:detail' record.pk %}" class="text-decoration-none">
+                                    {{ record.user_id }}
+                                </a>
+                            </td>
+                            <td class="text-muted small text-truncate" style="max-width:120px;">{{ record.transaction_id }}</td>
+                            <td class="pe-3 text-muted small">{{ record.created_at|date:"d.m.Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">Henüz kayıt yok</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if campaign.user_records.count > 15 %}
+            <div class="card-footer bg-white text-center py-2">
+                <a href="{% url 'users:list' %}?campaign={{ campaign.pk }}" class="btn btn-sm btn-outline-primary">
+                    Tümünü Gör ({{ campaign.user_records.count }})
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

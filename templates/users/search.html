@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Kullanıcı Ara - KYS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-search me-2 text-info"></i>Kullanıcı Ara</h1>
+</div>
+
+<div class="filter-card mb-4">
+    <form method="get" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label fw-semibold small">{{ search_form.user_id.label }}</label>
+            {{ search_form.user_id }}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold small">{{ search_form.campaign.label }}</label>
+            {{ search_form.campaign }}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold small">{{ search_form.transaction_id.label }}</label>
+            {{ search_form.transaction_id }}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold small">{{ search_form.date_from.label }}</label>
+            {{ search_form.date_from }}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold small">{{ search_form.date_to.label }}</label>
+            {{ search_form.date_to }}
+        </div>
+        <div class="col-md-4 d-flex gap-2 align-items-end">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search me-1"></i> Ara
+            </button>
+            <a href="{% url 'users:search' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle me-1"></i> Temizle
+            </a>
+        </div>
+    </form>
+</div>
+
+{% if searched %}
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="text-muted small">
+        <strong>{{ total_count }}</strong> sonuç bulundu
+    </span>
+</div>
+
+<div class="card table-card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">ID</th>
+                    <th>Kullanıcı ID</th>
+                    <th>Kampanya</th>
+                    <th>İşlem ID</th>
+                    <th class="pe-3">Tarih</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td class="ps-3 text-muted small">#{{ record.id }}</td>
+                    <td>
+                        <a href="{% url 'users:detail' record.pk %}" class="text-decoration-none fw-semibold">
+                            {{ record.user_id }}
+                        </a>
+                    </td>
+                    <td>
+                        <a href="{% url 'campaigns:detail' record.campaign.pk %}" class="text-decoration-none">
+                            <span class="badge badge-campaign">#{{ record.campaign.campaign_id }}</span>
+                        </a>
+                    </td>
+                    <td class="text-muted small font-monospace">{{ record.transaction_id }}</td>
+                    <td class="pe-3 text-muted small">{{ record.created_at|date:"d.m.Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-4 d-block mb-2"></i> Sonuç bulunamadı
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="card-footer bg-white py-2">
+        <nav>
+            <ul class="pagination pagination-sm mb-0 justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-search fs-1 d-block mb-3 opacity-25"></i>
+    <p>Arama kriterlerini girerek kullanıcı kaydı arayabilirsiniz.</p>
+</div>
+{% endif %}
+{% endblock %}

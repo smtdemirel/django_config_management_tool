@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap - KYS</title>
+    {% load static %}
+    <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'vendor/bootstrap-icons/css/bootstrap-icons.css' %}" rel="stylesheet">
+    <link href="{% static 'css/custom.css' %}" rel="stylesheet">
+</head>
+<body>
+<div class="login-wrapper">
+    <div class="login-card card p-4">
+        <div class="text-center mb-4">
+            <div class="mb-3">
+                <span style="background: linear-gradient(135deg,#3498db,#2980b9); width:60px;height:60px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-bullseye text-white fs-4"></i>
+                </span>
+            </div>
+            <h4 class="fw-bold text-dark">Kampanya Yönetim Sistemi</h4>
+            <p class="text-muted small">Sisteme erişmek için giriş yapın</p>
+        </div>
+
+        {% if form.errors %}
+        <div class="alert alert-danger alert-sm py-2">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Kullanıcı adı veya şifre hatalı.
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="id_username" class="form-label fw-semibold small">Kullanıcı Adı</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" name="username" id="id_username"
+                           class="form-control" placeholder="Kullanıcı adınız" autofocus required>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label for="id_password" class="form-label fw-semibold small">Şifre</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" name="password" id="id_password"
+                           class="form-control" placeholder="Şifreniz" required>
+                </div>
+            </div>
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Giriş Yap
+            </button>
+        </form>
+    </div>
+</div>
+{% load static %}
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

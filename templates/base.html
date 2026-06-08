@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Kampanya Yönetim Sistemi{% endblock %}</title>
+    {% load static %}
+    <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'vendor/bootstrap-icons/css/bootstrap-icons.css' %}" rel="stylesheet">
+    <link href="{% static 'css/custom.css' %}" rel="stylesheet">
+</head>
+<body>
+
+{% block full_page %}
+<!-- Sidebar -->
+<nav class="sidebar">
+    <div class="sidebar-brand">
+        <h5><i class="bi bi-bullseye me-2"></i>KYS</h5>
+        <small>Kampanya Yönetim Sistemi</small>
+    </div>
+
+    <div class="sidebar-nav">
+        <span class="sidebar-section-title">Genel</span>
+        <a href="{% url 'dashboard:index' %}" class="sidebar-link {% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+
+        <span class="sidebar-section-title">Kampanyalar</span>
+        <a href="{% url 'campaigns:list' %}" class="sidebar-link {% if request.resolver_match.namespace == 'campaigns' and request.resolver_match.url_name == 'list' %}active{% endif %}">
+            <i class="bi bi-megaphone"></i> Kampanya Listesi
+        </a>
+        {% if perms.campaigns.add_campaign %}
+        <a href="{% url 'campaigns:create' %}" class="sidebar-link {% if request.resolver_match.namespace == 'campaigns' and request.resolver_match.url_name == 'create' %}active{% endif %}">
+            <i class="bi bi-plus-circle"></i> Kampanya Oluştur
+        </a>
+        {% endif %}
+
+        <span class="sidebar-section-title">Kullanıcı Kayıtları</span>
+        <a href="{% url 'users:list' %}" class="sidebar-link {% if request.resolver_match.namespace == 'users' and request.resolver_match.url_name == 'list' %}active{% endif %}">
+            <i class="bi bi-people"></i> Kayıt Listesi
+        </a>
+        <a href="{% url 'users:search' %}" class="sidebar-link {% if request.resolver_match.namespace == 'users' and request.resolver_match.url_name == 'search' %}active{% endif %}">
+            <i class="bi bi-search"></i> Kullanıcı Ara
+        </a>
+        {% if perms.users.add_userrecord %}
+        <a href="{% url 'users:create' %}" class="sidebar-link {% if request.resolver_match.namespace == 'users' and request.resolver_match.url_name == 'create' %}active{% endif %}">
+            <i class="bi bi-person-plus"></i> Kayıt Ekle
+        </a>
+        {% endif %}
+
+        {% if user.is_staff %}
+        <span class="sidebar-section-title">Sistem</span>
+        <a href="{% url 'audit:list' %}" class="sidebar-link {% if request.resolver_match.namespace == 'audit' %}active{% endif %}">
+            <i class="bi bi-journal-text"></i> Denetim Kayıtları
+        </a>
+        <a href="/admin/" class="sidebar-link" target="_blank">
+            <i class="bi bi-shield-lock"></i> Admin Panel
+        </a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- Main Wrapper -->
+<div class="main-wrapper">
+    <!-- Topbar -->
+    <div class="topbar d-flex align-items-center px-4">
+        <button class="btn btn-sm btn-outline-secondary d-md-none me-3" id="sidebarToggle">
+            <i class="bi bi-list"></i>
+        </button>
+        <div class="ms-auto d-flex align-items-center gap-3">
+            <span class="text-muted small">
+                <i class="bi bi-person-circle me-1"></i>
+                {{ user.get_full_name|default:user.username }}
+                {% if user.groups.all %}
+                <span class="badge bg-secondary ms-1">{{ user.groups.first.name }}</span>
+                {% endif %}
+            </span>
+            <a href="{% url 'accounts:logout' %}" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-box-arrow-right"></i> Çıkış
+            </a>
+        </div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page-content">
+        {% if messages %}
+        <div class="mb-3">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script>
+    document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+        document.querySelector('.sidebar').classList.toggle('show');
+    });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

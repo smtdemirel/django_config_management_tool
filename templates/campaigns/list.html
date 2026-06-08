@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}Kampanyalar - KYS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-megaphone me-2 text-warning"></i>Kampanya Listesi</h1>
+    {% if perms.campaigns.add_campaign %}
+    <a href="{% url 'campaigns:create' %}" class="btn btn-success btn-sm">
+        <i class="bi bi-plus-circle me-1"></i> Yeni Kampanya
+    </a>
+    {% endif %}
+</div>
+
+<!-- Filters -->
+<div class="filter-card">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold">Arama</label>
+            <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm"
+                   placeholder="Kampanya ID veya oluşturan...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Durum</label>
+            <select name="archived" class="form-select form-select-sm">
+                <option value="0" {% if archived == '0' or not archived %}selected{% endif %}>Aktif Kampanyalar</option>
+                <option value="1" {% if archived == '1' %}selected{% endif %}>Arşivlenenler</option>
+                <option value="" {% if archived == '' and archived != '0' %}selected{% endif %}>Tümü</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary btn-sm w-100">
+                <i class="bi bi-funnel me-1"></i> Filtrele
+            </button>
+        </div>
+        <div class="col-md-2">
+            <a href="{% url 'campaigns:list' %}" class="btn btn-outline-secondary btn-sm w-100">
+                <i class="bi bi-x-circle me-1"></i> Temizle
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Table -->
+<div class="card table-card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">
+                        <a href="?sort={% if sort == 'id' %}-id{% else %}id{% endif %}&search={{ search }}&archived={{ archived }}" class="sort-link">
+                            ID <i class="bi bi-arrow-down-up"></i>
+                        </a>
+                    </th>
+                    <th>
+                        <a href="?sort={% if sort == 'campaign_id' %}-campaign_id{% else %}campaign_id{% endif %}&search={{ search }}&archived={{ archived }}" class="sort-link">
+                            Kampanya ID <i class="bi bi-arrow-down-up"></i>
+                        </a>
+                    </th>
+                    <th>
+                        <a href="?sort={% if sort == 'campaign_end_time' %}-campaign_end_time{% else %}campaign_end_time{% endif %}&search={{ search }}&archived={{ archived }}" class="sort-link">
+                            Bitiş Zamanı <i class="bi bi-arrow-down-up"></i>
+                        </a>
+                    </th>
+                    <th>Oluşturan</th>
+                    <th>
+                        <a href="?sort={% if sort == 'created_at' %}-created_at{% else %}created_at{% endif %}&search={{ search }}&archived={{ archived }}" class="sort-link">
+                            Oluşturulma Tarihi <i class="bi bi-arrow-down-up"></i>
+                        </a>
+                    </th>
+                    <th>Durum</th>
+                    <th class="pe-3 text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for campaign in campaigns %}
+                <tr>
+                    <td class="ps-3 text-muted small">#{{ campaign.id }}</td>
+                    <td class="fw-semibold">{{ campaign.campaign_id }}</td>
+                    <td class="small">{{ campaign.campaign_end_time|date:"d.m.Y H:i" }}</td>
+                    <td class="small">{{ campaign.created_by.username }}</td>
+                    <td class="small text-muted">{{ campaign.created_at|date:"d.m.Y H:i" }}</td>
+                    <td>
+                        {% if campaign.is_archived %}
+                        <span class="badge bg-secondary">Arşivlendi</span>
+                        {% else %}
+                        <span class="badge bg-success">Aktif</span>
+                        {% endif %}
+                    </td>
+                    <td class="pe-3 text-end">
+                        <a href="{% url 'campaigns:detail' campaign.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        {% if perms.campaigns.change_campaign and not campaign.is_archived %}
+                        <form method="post" action="{% url 'campaigns:archive' campaign.pk %}" class="d-inline"
+                              onsubmit="return confirm('Kampanya #{{ campaign.campaign_id }} arşivlenecek. Onaylıyor musunuz?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-warning" title="Arşivle">
+                                <i class="bi bi-archive"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-4 d-block mb-2"></i> Kampanya bulunamadı
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="card-footer bg-white py-2">
+        <nav>
+            <ul class="pagination pagination-sm mb-0 justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&sort={{ sort }}&search={{ search }}&archived={{ archived }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&sort={{ sort }}&search={{ search }}&archived={{ archived }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
